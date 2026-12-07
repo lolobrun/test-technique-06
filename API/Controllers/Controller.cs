@@ -102,5 +102,20 @@ namespace API.Controllers
 
             return booking;
         }
+
+        [HttpDelete("/bookings/{id}")]
+        public async Task<ActionResult> DeleteBooking(int id)
+        {
+            Booking? booking = await _context.Booking.FindAsync(id);
+
+            if(booking == null)
+            {
+                return StatusCode(404);
+            }
+
+            _context.Booking.Remove(booking);
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
     }
 }
