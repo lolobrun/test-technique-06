@@ -24,5 +24,32 @@ namespace API.Controllers
 
             return rooms;
         }
+
+        [HttpGet("/Bookings")]
+        public async Task<ActionResult<List<Booking>>> Bookings(string? roomId = null, string? date = null)
+        {
+            List<Booking> bookings = await _context.Booking.ToListAsync();
+
+            if(roomId != null)
+            {
+                bookings = bookings.Where(x => x.RoomId == roomId).ToList();
+            }
+
+            if(date != null)
+            {
+                try
+                {
+                    DateTime convertedDate = DateTime.Parse(date);
+
+                    bookings = bookings.Where(x => x.Start.Date == convertedDate.Date).ToList();
+                }
+                catch
+                {
+                    return BadRequest();
+                }
+            }
+
+            return bookings;
+        }
     }
 }
