@@ -57,46 +57,109 @@ namespace API.Controllers
         [HttpPost("/bookings")]
         public async Task<ActionResult<Booking>> CreateBookings(Booking booking)
         {
-            if(booking.RoomId == ""  || booking.RoomId == null || booking.Title == "" || booking.Title == null || booking.Organizer == "" || booking.Organizer == null ||
-                booking.Attendees == null || booking.Start == null || booking.End == null)
+            if (string.IsNullOrWhiteSpace(booking.RoomId))
             {
-                return StatusCode(400);
+                return BadRequest(new
+                {
+                    error = new { code = "VALIDATION_ERROR", message = "L'identifiant de la salle est obligatoire." }
+                });
             }
 
-            Room? room = await _context.Room.Where(x => x.Id == booking.RoomId).FirstOrDefaultAsync();
-
-            if(room == null)
+            if (string.IsNullOrWhiteSpace(booking.Title))
             {
-                return StatusCode(404);
+                return BadRequest(new
+                {
+                    error = new { code = "VALIDATION_ERROR", message = "Le titre de la réservation est obligatoire." }
+                });
             }
 
-            if(booking.Attendees < 1 || booking.Attendees > room.Capacity)
+            if (string.IsNullOrWhiteSpace(booking.Organizer))
             {
-                return StatusCode(400);
+                return BadRequest(new
+                {
+                    error = new { code = "VALIDATION_ERROR", message = "Le nom de l'organisateur est obligatoire." }
+                });
             }
 
-            if(booking.Start > booking.End)
+            if (booking.Attendees == null || booking.Attendees < 1)
             {
-                return StatusCode(400);
+                return BadRequest(new
+                {
+                    error = new { code = "VALIDATION_ERROR", message = "Le nombre de participants doit être au moins égal à 1." }
+                });
             }
 
-            if(booking.Start.Hour < 8 || booking.Start.Hour > 18 || booking.End.Hour < 8 || booking.End.Hour > 18)
+            if (booking.Start == null || booking.End == null)
             {
-                return StatusCode(400);
+                return BadRequest(new
+                {
+                    error = new { code = "VALIDATION_ERROR", message = "Les dates et heures de début et de fin sont obligatoires." }
+                });
             }
 
-            if(booking.Start.Date != booking.End.Date)
+            Room? room = await _context.Room
+                .FirstOrDefaultAsync(x => x.Id == booking.RoomId);
+
+            if (room == null)
             {
-                return StatusCode(400);
+                return NotFound(new
+                {
+                    error = new { code = "NOT_FOUND", message = "La salle demandée n'existe pas." }
+                });
             }
 
-            List<Booking> bookings = await _context.Booking.Where(x => x.RoomId == booking.RoomId).ToListAsync();
-
-            bool anyConflictBooking = bookings.Any(x => (booking.Start > x.Start && booking.Start <= x.End) || (booking.End >= x.Start && booking.End < x.End));
-
-            if (anyConflictBooking)
+            if (booking.Attendees > room.Capacity)
             {
-                return StatusCode(409);
+                return BadRequest(new
+                {
+                    error = new
+                    {
+                        code = "VALIDATION_ERROR",
+                        message = $"Le nombre de participants dépasse la capacité de la salle ({room.Capacity})."
+                    }
+                });
+            }
+
+            if (booking.Start >= booking.End)
+            {
+                return BadRequest(new
+                {
+                    error = new { code = "VALIDATION_ERROR", message = "La fin de la réservation doit être après son début." }
+                });
+            }
+
+            if (booking.Start.Date != booking.End.Date)
+            {
+                return BadRequest(new
+                {
+                    error = new { code = "VALIDATION_ERROR", message = "La réservation doit se dérouler sur une seule journée." }
+                });
+            }
+
+            if (booking.Start.TimeOfDay < TimeSpan.FromHours(8) ||
+                booking.End.TimeOfDay > TimeSpan.FromHours(18))
+            {
+                return BadRequest(new
+                {
+                    error = new
+                    {
+                        code = "VALIDATION_ERROR",
+                        message = "La réservation doit être comprise entre 08:00 et 18:00."
+                    }
+                });
+            }
+
+            bool hasConflict = await _context.Booking.AnyAsync(x =>
+                x.RoomId == booking.RoomId &&
+                booking.Start < x.End &&
+                booking.End > x.Start);
+
+            if (hasConflict)
+            {
+                return Conflict(new
+                {
+                    error = new { code = "CONFLICT", message = "Ce créneau est déjà réservé dans cette salle." }
+                });
             }
 
             _context.Booking.Add(booking);
