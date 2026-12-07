@@ -49,6 +49,8 @@ namespace API.Controllers
                 }
             }
 
+            bookings = bookings.OrderBy(x => x.Start).ToList();
+
             return bookings;
         }
 
