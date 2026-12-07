@@ -8,8 +8,6 @@ namespace API.Models
         [Key]
         public int Id { get; set; }
 
-        public Room Room { get; set; } = null!;
-
         public string RoomId { get; set; } = null!;
 
         public string Title { get; set; } = null!;

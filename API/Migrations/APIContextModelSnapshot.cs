@@ -44,9 +44,6 @@ namespace API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("RoomId1")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("Start")
                         .HasColumnType("datetime2");
 
@@ -55,8 +52,6 @@ namespace API.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("RoomId1");
 
                     b.ToTable("Booking");
                 });
@@ -112,17 +107,6 @@ namespace API.Migrations
                             Id = "agora",
                             Name = "L'Agora"
                         });
-                });
-
-            modelBuilder.Entity("API.Models.Booking", b =>
-                {
-                    b.HasOne("API.Models.Room", "Room")
-                        .WithMany()
-                        .HasForeignKey("RoomId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Room");
                 });
 #pragma warning restore 612, 618
         }

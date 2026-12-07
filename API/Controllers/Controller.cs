@@ -51,5 +51,56 @@ namespace API.Controllers
 
             return bookings;
         }
+
+        [HttpPost("/bookings")]
+        public async Task<ActionResult<Booking>> CreateBookings(Booking booking)
+        {
+            if(booking.RoomId == ""  || booking.RoomId == null || booking.Title == "" || booking.Title == null || booking.Organizer == "" || booking.Organizer == null ||
+                booking.Attendees == null || booking.Start == null || booking.End == null)
+            {
+                return BadRequest();
+            }
+
+            Room? room = await _context.Room.Where(x => x.Id == booking.RoomId).FirstOrDefaultAsync();
+
+            if(room == null)
+            {
+                return StatusCode(404);
+            }
+
+            if(booking.Attendees < 1 || booking.Attendees > room.Capacity)
+            {
+                return BadRequest();
+            }
+
+            if(booking.Start > booking.End)
+            {
+                return BadRequest();
+            }
+
+            if(booking.Start.Hour < 8 || booking.Start.Hour > 18 || booking.End.Hour < 8 || booking.End.Hour > 18)
+            {
+                return BadRequest();
+            }
+
+            if(booking.Start.Date != booking.End.Date)
+            {
+                return BadRequest();
+            }
+
+            List<Booking> bookings = await _context.Booking.Where(x => x.RoomId == booking.RoomId).ToListAsync();
+
+            bool anyConflictBooking = bookings.Any(x => (booking.Start >= x.Start && booking.Start <= x.End) || (booking.End >= x.Start && booking.End <= x.End));
+
+            if (anyConflictBooking)
+            {
+                return StatusCode(409);
+            }
+
+            _context.Booking.Add(booking);
+            await _context.SaveChangesAsync();
+
+            return booking;
+        }
     }
 }
