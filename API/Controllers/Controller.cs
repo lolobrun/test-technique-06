@@ -41,7 +41,7 @@ namespace API.Controllers
                 {
                     DateTime convertedDate = DateTime.Parse(date);
 
-                    bookings = bookings.Where(x => x.Start.Date == convertedDate.Date).ToList();
+                    bookings = bookings.Where(x => x.Start.Date == convertedDate).ToList();
                 }
                 catch
                 {
@@ -165,7 +165,7 @@ namespace API.Controllers
             _context.Booking.Add(booking);
             await _context.SaveChangesAsync();
 
-            return StatusCode(201, booking);
+            return CreatedAtAction("Bookings",booking);
         }
 
         [HttpDelete("/bookings/{id}")]
