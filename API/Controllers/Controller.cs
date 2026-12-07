@@ -60,7 +60,7 @@ namespace API.Controllers
             if(booking.RoomId == ""  || booking.RoomId == null || booking.Title == "" || booking.Title == null || booking.Organizer == "" || booking.Organizer == null ||
                 booking.Attendees == null || booking.Start == null || booking.End == null)
             {
-                return BadRequest();
+                return StatusCode(400);
             }
 
             Room? room = await _context.Room.Where(x => x.Id == booking.RoomId).FirstOrDefaultAsync();
@@ -72,27 +72,27 @@ namespace API.Controllers
 
             if(booking.Attendees < 1 || booking.Attendees > room.Capacity)
             {
-                return BadRequest();
+                return StatusCode(400);
             }
 
             if(booking.Start > booking.End)
             {
-                return BadRequest();
+                return StatusCode(400);
             }
 
             if(booking.Start.Hour < 8 || booking.Start.Hour > 18 || booking.End.Hour < 8 || booking.End.Hour > 18)
             {
-                return BadRequest();
+                return StatusCode(400);
             }
 
             if(booking.Start.Date != booking.End.Date)
             {
-                return BadRequest();
+                return StatusCode(400);
             }
 
             List<Booking> bookings = await _context.Booking.Where(x => x.RoomId == booking.RoomId).ToListAsync();
 
-            bool anyConflictBooking = bookings.Any(x => (booking.Start >= x.Start && booking.Start <= x.End) || (booking.End >= x.Start && booking.End <= x.End));
+            bool anyConflictBooking = bookings.Any(x => (booking.Start > x.Start && booking.Start <= x.End) || (booking.End >= x.Start && booking.End < x.End));
 
             if (anyConflictBooking)
             {
@@ -102,7 +102,7 @@ namespace API.Controllers
             _context.Booking.Add(booking);
             await _context.SaveChangesAsync();
 
-            return booking;
+            return StatusCode(201, booking);
         }
 
         [HttpDelete("/bookings/{id}")]
