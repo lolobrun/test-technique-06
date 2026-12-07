@@ -67,8 +67,9 @@ namespace API.Controllers.Tests
             var booking = NewBooking();
 
             var result = await _controller.CreateBookings(booking);
+            var created = result.Result as CreatedAtActionResult;
 
-            Assert.AreSame(booking, result.Value);
+            Assert.AreSame(booking, created.Value);
             Assert.AreEqual(1, await _context.Booking.CountAsync());
         }
 
@@ -91,7 +92,7 @@ namespace API.Controllers.Tests
 
             var result = await _controller.CreateBookings(booking);
 
-            Assert.IsInstanceOfType(result.Result, typeof(BadRequestResult));
+            Assert.IsInstanceOfType(result.Result, typeof(BadRequestObjectResult));
         }
 
         [DataTestMethod]
@@ -101,7 +102,7 @@ namespace API.Controllers.Tests
         {
             var result = await _controller.CreateBookings(NewBooking(start: start, end: end));
 
-            Assert.IsInstanceOfType(result.Result, typeof(BadRequestResult));
+            Assert.IsInstanceOfType(result.Result, typeof(BadRequestObjectResult));
         }
 
         [TestMethod]
@@ -110,7 +111,7 @@ namespace API.Controllers.Tests
             var result = await _controller.CreateBookings(
                 NewBooking(start: "2031-03-12T17:00", end: "2031-03-13T09:00"));
 
-            Assert.IsInstanceOfType(result.Result, typeof(BadRequestResult));
+            Assert.IsInstanceOfType(result.Result, typeof(BadRequestObjectResult));
         }
 
         [DataTestMethod]
@@ -120,7 +121,7 @@ namespace API.Controllers.Tests
         {
             var result = await _controller.CreateBookings(NewBooking(start: start, end: end));
 
-            Assert.IsInstanceOfType(result.Result, typeof(BadRequestResult));
+            Assert.IsInstanceOfType(result.Result, typeof(BadRequestObjectResult));
         }
 
         [TestMethod]
@@ -158,7 +159,9 @@ namespace API.Controllers.Tests
             var result = await _controller.CreateBookings(
                 NewBooking(start: "2031-03-12T10:00", end: "2031-03-12T11:00"));
 
-            Assert.IsNotNull(result.Value);
+            var created = result.Result as CreatedAtActionResult;
+
+            Assert.IsNotNull(created.Value);
         }
 
         [TestMethod]
@@ -176,7 +179,10 @@ namespace API.Controllers.Tests
             var createResult = await _controller.CreateBookings(
                 NewBooking(start: "2031-03-12T09:00", end: "2031-03-12T10:00"));
 
-            Assert.IsNotNull(createResult.Value);
+
+            var created = createResult.Result as CreatedAtActionResult;
+
+            Assert.IsNotNull(created.Value);
         }
 
         private static Booking NewBooking(
