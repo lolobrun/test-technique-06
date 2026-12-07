@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Réservation des salles</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Espace de travail</p>
+        <h1>Réserver une salle</h1>
+        <p class="intro">Consultez les disponibilités et organisez votre prochaine réunion.</p>
+      </div>
+      <div class="header-mark" aria-hidden="true">RS</div>
+    </header>
+
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+
+    <section class="panel filters" aria-labelledby="filters-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Planning</p>
+          <h2 id="filters-title">Choisir une salle et une date</h2>
+        </div>
+      </div>
+      <div class="filter-fields">
+        <label>
+          Salle
+          <select id="room" name="room" required disabled>
+            <option value="">Chargement des salles…</option>
+          </select>
+        </label>
+        <label>
+          Date
+          <input id="date" name="date" type="date" required>
+        </label>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel schedule" aria-labelledby="schedule-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Disponibilités</p>
+            <h2 id="schedule-title">Réservations du jour</h2>
+          </div>
+          <span id="booking-count" class="count" aria-live="polite"></span>
+        </div>
+        <div id="bookings" class="booking-list" aria-live="polite">
+          <p class="empty-state">Chargement des réservations…</p>
+        </div>
+      </section>
+
+      <section class="panel booking-form-panel" aria-labelledby="form-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nouvelle réservation</p>
+            <h2 id="form-title">Ajouter un créneau</h2>
+          </div>
+        </div>
+        <form id="booking-form">
+          <label>
+            Titre de la réservation
+            <input id="title" name="title" type="text" maxlength="150" placeholder="Ex. Réunion d’équipe" required>
+          </label>
+          <label>
+            Organisateur
+            <input id="organizer" name="organizer" type="text" maxlength="100" placeholder="Votre nom" required>
+          </label>
+          <label>
+            Nombre de participants
+            <input id="attendees" name="attendees" type="number" min="1" step="1" required>
+            <span id="capacity-hint" class="field-hint"></span>
+          </label>
+          <div class="time-fields">
+            <label>
+              Heure de début
+              <input id="start" name="start" type="time" min="08:00" max="18:00" required>
+            </label>
+            <label>
+              Heure de fin
+              <input id="end" name="end" type="time" min="08:00" max="18:00" required>
+            </label>
+          </div>
+          <p class="form-hint">Les réservations sont possibles de 08 h à 18 h.</p>
+          <button id="submit-booking" class="button button-primary" type="submit" disabled>
+            Confirmer la réservation
+          </button>
+        </form>
+      </section>
+    </div>
+    <footer>Les réservations sont synchronisées avec l’API de gestion des salles.</footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
